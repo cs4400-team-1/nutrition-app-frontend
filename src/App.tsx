@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
+import UserPage from './pages/userPage'
 import './App.css'
 
-function App() {
+function Home() {
   const [count, setCount] = useState(0)
 
   return (
@@ -19,6 +21,9 @@ function App() {
           <h1>Get started</h1>
           <p>
             Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+          </p>
+          <p>
+            <Link to ="/user">Go to User Page &rarr;</Link>
           </p>
         </div>
         <button
@@ -119,4 +124,16 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  return(
+    <BrowserRouter>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/user" element={<UserPage />} />
+    </Routes>
+    </BrowserRouter>
+  )
+}
+
+//Graveyard:
+//import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
