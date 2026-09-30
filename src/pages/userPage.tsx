@@ -1,10 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import userIcon from '../assets/user_icon.png';
-import { changeUserName, changeEmail, changeLang, delAcc } from './userScript';
+import { changeUserName, changeEmail, changeLang, delAcc, changeTheme, type ThemeMode, applyTheme } from './userScript';
 
 export default function userPage() {
     const [userName, setUserName] = useState<string>('UserName');
     const [email, setEmail] = useState<string>('example@example.com');
+    const [theme, setTheme] = useState<ThemeMode>(() => {
+        return (localStorage.getItem('app-theme') as ThemeMode) || 'system';
+    });
+
+    useEffect(() => {
+        applyTheme(theme);
+
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleSystmeChange = () => {
+            if (theme === 'system') applyTheme('system');
+        };
+
+        mediaQuery.addEventListener('change', handleSystmeChange);
+        return () => mediaQuery.removeEventListener('change', handleSystmeChange);
+    }, [theme]);
+
+    const themeLabel = theme.charAt(0).toUpperCase() + theme.slice(1);
 
     return (
         <div style={{padding: '2rem', textAlign: 'center'}}>
@@ -42,8 +59,11 @@ export default function userPage() {
             >Change language</p>
 
             <h2>Theme</h2>
-            <p id='theme'>System Theme</p>
-            <p style={{color: 'blue'}}>Change theme</p>
+            <p id='theme'>{themeLabel}</p>
+            <p 
+                style={{color: 'blue'}}
+                onClick={() => changeTheme(theme, setTheme)}
+            >Change theme</p>
 
             <h2 id='account'>Account</h2>
             <p 
