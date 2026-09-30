@@ -135,6 +135,3 @@ export default function App() {
     </BrowserRouter>
   )
 }
-
-//Graveyard:
-//import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
