@@ -1,6 +1,11 @@
-import userIcon from '../assets/user_icon.png'
+import { useState } from 'react';
+import userIcon from '../assets/user_icon.png';
+import { changeUserName, changeEmail } from './userScript';
 
 export default function userPage() {
+    const [userName, setUserName] = useState<string>('UserName');
+    const [email, setEmail] = useState<string>('example@example.com');
+
     return (
         <div style={{padding: '2rem', textAlign: 'center'}}>
             <h1>User Page</h1>
@@ -16,12 +21,18 @@ export default function userPage() {
             />
 
             <h2>NAME</h2>
-            <p id='userName'>UserName</p>
-            <p style={{color: 'blue'}}>Change name</p>
+            <p id='userName'>{userName}</p>
+            <p 
+                style={{color: 'blue'}}
+                onClick={() => changeUserName(userName, setUserName)}
+            >Change name</p>
 
             <h2>EMAIL</h2>
-            <p id='email'>example@example.com</p>
-            <p style={{color: 'blue'}}>Change email</p>
+            <p id='email'>{email}</p>
+            <p 
+                style={{color: 'blue'}}
+                onClick={() => changeEmail(email, setEmail)}
+            >Change email</p>
 
             <h2>Language</h2>
             <p id='language'>English</p>
