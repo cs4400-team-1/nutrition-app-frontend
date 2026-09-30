@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import userIcon from '../assets/user_icon.png';
-import { changeUserName, changeEmail } from './userScript';
+import { changeUserName, changeEmail, changeLang, delAcc } from './userScript';
 
 export default function userPage() {
     const [userName, setUserName] = useState<string>('UserName');
@@ -36,14 +36,20 @@ export default function userPage() {
 
             <h2>Language</h2>
             <p id='language'>English</p>
-            <p style={{color: 'blue'}}>Change language</p>
+            <p 
+                style={{color: 'blue'}}
+                onClick={() => changeLang()}
+            >Change language</p>
 
             <h2>Theme</h2>
             <p id='theme'>System Theme</p>
             <p style={{color: 'blue'}}>Change theme</p>
 
             <h2 id='account'>Account</h2>
-            <p style={{color: 'red'}}>Delete Account</p>
+            <p 
+                style={{color: 'red'}}
+                onClick={() => delAcc()}
+            >Delete Account</p>
         </div>
     );
 }

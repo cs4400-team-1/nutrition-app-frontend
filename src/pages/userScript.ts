@@ -15,3 +15,13 @@ export function changeEmail(currentEmail: string, setEmail: Dispatch<SetStateAct
         setEmail(newEmail.trim());
     }
 }
+
+export function changeLang(): void {
+    console.log("Change language clicked, Ohlay!");
+}
+
+//TODO change theme function
+
+export function delAcc(): void {
+    console.log("Delete account clicked, so long partner :(");
+}
