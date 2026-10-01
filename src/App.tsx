@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import UserPage from './pages/userPage'
+import LibraryPage from './pages/libraryPage'
+import { applyTheme, type ThemeMode } from './pages/userScript'
 import './App.css'
 
 function Home() {
@@ -25,6 +27,9 @@ function Home() {
           </p>
           <p>
             <Link to ="/user">Go to User Page &rarr;</Link>
+          </p>
+          <p>
+            <Link to ="/library">Go to Library Page &rarr;</Link>
           </p>
         </div>
         <button
@@ -126,11 +131,17 @@ function Home() {
 }
 
 export default function App() {
+  // Apply the saved theme on every page, not just the user page
+  useEffect(() => {
+    applyTheme((localStorage.getItem('app-theme') as ThemeMode) || 'system')
+  }, [])
+
   return(
     <BrowserRouter>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/user" element={<UserPage />} />
+      <Route path="/library" element={<LibraryPage />} />
     </Routes>
     </BrowserRouter>
   )

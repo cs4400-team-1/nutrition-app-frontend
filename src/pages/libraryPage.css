@@ -1,0 +1,120 @@
+.library {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  text-align: left;
+  font-size: 1rem;
+}
+
+/* Top bar: recipe count on the left, controls on the right */
+.library__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.library__count {
+  margin: 0;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+.library__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.library__button,
+.library__select {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.library__button:hover,
+.library__select:hover {
+  border-color: var(--bs-primary);
+}
+
+.library__button--active {
+  border-color: var(--bs-primary);
+  background: var(--bs-primary);
+  color: #fff;
+}
+
+/* Tag chips, revealed by the filter button */
+.library__filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.library__chip {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bs-body-color);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.library__chip:hover {
+  border-color: var(--bs-primary);
+}
+
+.library__chip--on {
+  border-color: var(--bs-primary);
+  background: var(--bs-primary);
+  color: #fff;
+}
+
+.library__clear {
+  margin-left: auto;
+  border: none;
+  background: none;
+  padding: 0.3rem 0;
+  color: var(--bs-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.library__clear:hover {
+  text-decoration: underline;
+}
+
+.library__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+}
+
+.library__empty {
+  padding: 4rem 0;
+  color: var(--bs-secondary-color);
+  text-align: center;
+}
