@@ -1,0 +1,50 @@
+import { Container, Navbar, Nav, Button, NavLink } from 'react-bootstrap'
+import { Outlet, useNavigate } from 'react-router-dom';
+
+export default function TopNav () {
+    const navigate = useNavigate(); 
+    return (
+        <>
+            <Navbar
+                expand="md"
+                fixed="top"
+                className="bg-white shadow-sm py-3 descriptionTxt"
+            >
+                <Container>
+                <Navbar.Brand
+                    onClick={() => navigate("/")}
+                    role="button"
+                    className="headerTxt fw-bold fs-4"
+                >
+                    Nutrition App
+                </Navbar.Brand>
+
+                <Navbar.Toggle aria-controls="main-nav" />
+
+                <Navbar.Collapse id="main-nav">
+                    <Nav className="me-auto ms-4">
+                    <Nav.Link as={NavLink} onClick={() => navigate("/Calculator")}>Calculator</Nav.Link>
+                    </Nav>
+
+                    <Nav className="align-items-md-center gap-2">
+                    <Nav.Link onClick={() => navigate("/")} className="fw-medium">
+                        Sign in
+                    </Nav.Link>
+                    <Button
+                        variant=""
+                        className="rounded-pill px-4 bg-grey"
+                        onClick={() => navigate("/")}
+                    >
+                        Sign up
+                    </Button>
+                    </Nav>
+                </Navbar.Collapse>
+                </Container>
+            </Navbar>
+
+            <div style={{ paddingTop: 90 }}>
+                <Outlet />
+            </div>
+        </>
+    )
+}
