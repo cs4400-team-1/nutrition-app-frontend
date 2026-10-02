@@ -9,6 +9,7 @@ function App() {
     <>
       <Routes>
         <Route element={<TopNav />}>
+          <Route index element={<CalculatorPage />} />
           <Route path="/Calculator" element={<CalculatorPage />} />
           <Route path="/Results" element={<ResultsPage/>} />
         </Route>
