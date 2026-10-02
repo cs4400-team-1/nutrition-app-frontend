@@ -1,4 +1,4 @@
-import { Container, Navbar, Nav, Button, NavLink } from 'react-bootstrap'
+import { Container, Navbar, Nav, Button } from 'react-bootstrap'
 import { Outlet, useNavigate } from 'react-router-dom';
 
 export default function TopNav () {
@@ -23,10 +23,14 @@ export default function TopNav () {
 
                 <Navbar.Collapse id="main-nav">
                     <Nav className="me-auto ms-4">
-                    <Nav.Link as={NavLink} onClick={() => navigate("/Calculator")}>Calculator</Nav.Link>
+                    <Nav.Link onClick={() => navigate("/Calculator")}>Calculator</Nav.Link>
+                    <Nav.Link onClick={() => navigate("/library")}>Library</Nav.Link>
                     </Nav>
 
                     <Nav className="align-items-md-center gap-2">
+                    <Nav.Link onClick={() => navigate("/user")} className="fw-medium">
+                        Profile
+                    </Nav.Link>
                     <Nav.Link onClick={() => navigate("/")} className="fw-medium">
                         Sign in
                     </Nav.Link>
