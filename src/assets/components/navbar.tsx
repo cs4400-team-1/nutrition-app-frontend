@@ -8,7 +8,7 @@ export default function TopNav () {
             <Navbar
                 expand="md"
                 fixed="top"
-                className="bg-white shadow-sm py-3 descriptionTxt"
+                className="bg-body-tertiary shadow-sm py-3 descriptionTxt"
             >
                 <Container>
                 <Navbar.Brand

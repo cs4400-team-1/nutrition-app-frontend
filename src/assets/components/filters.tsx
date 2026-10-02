@@ -65,7 +65,7 @@ export default function FilterCard({
             <Button
               key={filter.id}
               size="sm"
-              variant={activeFilters.includes(filter.id) ? 'dark' : 'outline-dark'}
+              variant={activeFilters.includes(filter.id) ? 'secondary' : 'outline-secondary'}
               onClick={() => onToggleFilter(filter.id)}
             >
               {filter.label}
