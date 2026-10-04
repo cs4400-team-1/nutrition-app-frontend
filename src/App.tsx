@@ -6,7 +6,6 @@ import LibraryPage from './assets/pages/libraryPage'
 import UserPage from './assets/pages/userPage'
 import { applyTheme, type ThemeMode } from './assets/pages/userScript'
 import  TopNav  from './assets/components/navbar'
-import './App.css'
 
 function App() {
   // Apply the saved theme on every page, not just the user page
