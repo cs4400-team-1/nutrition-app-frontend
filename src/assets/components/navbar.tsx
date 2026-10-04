@@ -2,7 +2,7 @@ import { Container, Navbar, Nav, Button } from 'react-bootstrap'
 import { Outlet, useNavigate } from 'react-router-dom';
 
 export default function TopNav () {
-    const navigate = useNavigate(); 
+    const navigate = useNavigate();
     return (
         <>
             <Navbar
@@ -21,8 +21,8 @@ export default function TopNav () {
 
                 <Navbar.Toggle aria-controls="main-nav" />
 
-                <Navbar.Collapse id="main-nav">
-                    <Nav className="me-auto ms-4">
+                <Navbar.Collapse id="main-nav" className='justify-content-between'>
+                    <Nav className="">
                     <Nav.Link onClick={() => navigate("/Calculator")}>Calculator</Nav.Link>
                     <Nav.Link onClick={() => navigate("/library")}>Library</Nav.Link>
                     </Nav>
@@ -31,16 +31,12 @@ export default function TopNav () {
                     <Nav.Link onClick={() => navigate("/user")} className="fw-medium">
                         Profile
                     </Nav.Link>
-                    <Nav.Link onClick={() => navigate("/")} className="fw-medium">
+                    <Nav.Link onClick={() => navigate("/sign-in")} className="fw-medium">
                         Sign in
                     </Nav.Link>
-                    <Button
-                        variant=""
-                        className="rounded-pill px-4 bg-grey"
-                        onClick={() => navigate("/")}
-                    >
+                    <Nav.Link onClick={() => navigate("/sign-up")} className='fw-medium'>
                         Sign up
-                    </Button>
+                    </Nav.Link>
                     </Nav>
                 </Navbar.Collapse>
                 </Container>
