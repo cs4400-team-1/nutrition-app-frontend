@@ -15,7 +15,7 @@
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",
     "dotenv": "^18.0.8",
-    "prisma": "^8.0.0-rc.23",
+    "prisma": "^7.10.1",
     "typescript": "^6.0.3"
   },
   "scripts": {
