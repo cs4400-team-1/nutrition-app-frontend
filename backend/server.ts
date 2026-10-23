@@ -1,6 +1,7 @@
 import 'dotenv/config';
-import express, { Express, Request, Response, NextFunction, response } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
+import { profileRouter } from './routes/profile';
 
 const app = express();
 app.use(cors({
@@ -15,6 +16,12 @@ const router = express.Router();
 
 
 app.use(router);
+app.use(profileRouter);
+
+app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('Unhandled error', error);
+    res.status(500).json({ error: 'Internal server error' });
+});
 
 
 if (require.main === module) {
