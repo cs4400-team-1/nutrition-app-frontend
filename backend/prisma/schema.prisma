@@ -18,10 +18,13 @@ model User {
 }
 
 model food {
-  fdc_id           Int            @id
+  fdc_id           Int                    @id
   description      String?
   food_category_id Int?
+  embedding        Unsupported("vector")?
   food_portion     food_portion[]
+
+  @@index([embedding], map: "food_embedding_hnsw_idx")
 }
 
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
