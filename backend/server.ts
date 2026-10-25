@@ -1,7 +1,8 @@
 import 'dotenv/config';
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import { profileRouter } from './routes/profile';
+import { prisma } from './db/connection';
+import { createProfileRouter } from './routes/profile';
 
 const app = express();
 app.use(cors({
@@ -16,7 +17,7 @@ const router = express.Router();
 
 
 app.use(router);
-app.use(profileRouter);
+app.use(createProfileRouter(prisma));
 
 app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
     console.error('Unhandled error', error);

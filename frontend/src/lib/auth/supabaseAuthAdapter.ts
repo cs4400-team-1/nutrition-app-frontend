@@ -38,7 +38,8 @@ function toAuthUser(user: User): AuthUser {
   };
 }
 
-function toAuthError(error: { message: string; code?: string; status?: number }): AuthError {
+// Exported so the tests can check the error messages.
+export function toAuthError(error: { message: string; code?: string; status?: number }): AuthError {
   const code = error.code ?? '';
   const message = error.message.toLowerCase();
 
