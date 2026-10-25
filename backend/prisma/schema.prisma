@@ -16,3 +16,42 @@ model User {
   createdAt DateTime @default(now())
   active    Boolean  @default(true)
 }
+
+model food {
+  fdc_id           Int            @id
+  description      String?
+  food_category_id Int?
+  food_portion     food_portion[]
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model food_nutrient {
+  id          Int?
+  fdc_id      Int?
+  nutrient_id Int?
+  amount      Float?
+
+  @@ignore
+}
+
+model food_portion {
+  id           Int           @id @default(autoincrement())
+  fdc_id       Int?
+  amount       Float?
+  unit         Int?
+  grams        Float?
+  food         food?         @relation(fields: [fdc_id], references: [fdc_id], onDelete: NoAction, onUpdate: NoAction)
+  measure_unit measure_unit? @relation(fields: [unit], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model measure_unit {
+  id           Int            @id
+  name         String?
+  food_portion food_portion[]
+}
+
+model nutrient {
+  id        Int     @id
+  name      String?
+  unit_name String? @db.VarChar(5)
+}
