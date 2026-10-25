@@ -1,8 +1,16 @@
 import { Container, Navbar, Nav } from 'react-bootstrap'
 import { Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../lib/auth';
 
 export default function TopNav () {
     const navigate = useNavigate();
+    const { user, signOut } = useAuth();
+
+    const handleSignOut = async () => {
+        await signOut();
+        navigate("/sign-in");
+    };
+
     return (
         <>
             <Navbar
@@ -31,12 +39,20 @@ export default function TopNav () {
                     <Nav.Link onClick={() => navigate("/user")} className="fw-medium">
                         Profile
                     </Nav.Link>
-                    <Nav.Link onClick={() => navigate("/sign-in")} className="fw-medium">
-                        Sign in
-                    </Nav.Link>
-                    <Nav.Link onClick={() => navigate("/sign-up")} className='fw-medium'>
-                        Sign up
-                    </Nav.Link>
+                    {user ? (
+                        <Nav.Link onClick={handleSignOut} className="fw-medium">
+                            Sign out
+                        </Nav.Link>
+                    ) : (
+                        <>
+                        <Nav.Link onClick={() => navigate("/sign-in")} className="fw-medium">
+                            Sign in
+                        </Nav.Link>
+                        <Nav.Link onClick={() => navigate("/sign-up")} className='fw-medium'>
+                            Sign up
+                        </Nav.Link>
+                        </>
+                    )}
                     </Nav>
                 </Navbar.Collapse>
                 </Container>

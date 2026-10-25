@@ -1,0 +1,12 @@
+# Dependencies are installed per package (frontend/, backend/).
+# There is no root package.json, so anything here is a stray install.
+node_modules/
+
+# Credentials. frontend/ and backend/ also ignore their own .env files;
+# this is a backstop so a misplaced one can't be committed from the root.
+# Deliberately not ".env.*" -- that would also swallow the .env.example
+# templates that are meant to be tracked.
+.env
+.env.local
+
+.DS_Store

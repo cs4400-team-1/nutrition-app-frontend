@@ -5,12 +5,12 @@ test('test', async ({ page }) => {
   await page.getByRole('button', { name: 'Profile' }).click();
   page.on('dialog', async dialog => {
     console.log(`Dialog message: ${dialog.message()}`);
-    await dialog.accept();
+    dialog.dismiss().catch(() => {});
   });
   await page.getByText('Change name').click();
   page.once('dialog', async dialog => {
     console.log(`Dialog message: ${dialog.message()}`);
-    await dialog.accept();
+    dialog.dismiss().catch(() => {});
   });
   await page.getByText('Change email').click();
   await page.getByText('Change language').click();

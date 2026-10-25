@@ -8,6 +8,8 @@ import { applyTheme, type ThemeMode } from './assets/pages/userScript'
 import  TopNav  from './assets/components/navbar'
 import SignInPage from './assets/pages/SignInPage'
 import SignUpPage from './assets/pages/SignUpPage'
+import AuthCallbackPage from './assets/pages/AuthCallbackPage'
+import { AuthProvider } from './lib/auth'
 
 function App() {
   // Apply the saved theme on every page, not just the user page
@@ -16,7 +18,7 @@ function App() {
   }, [])
 
   return (
-    <>
+    <AuthProvider>
       <Routes>
         <Route element={<TopNav />}>
           <Route index element={<CalculatorPage />} />
@@ -26,9 +28,10 @@ function App() {
           <Route path="/user" element={<UserPage />} />
           <Route path="/sign-in" element={<SignInPage />} />
           <Route path="/sign-up" element={<SignUpPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
         </Route>
       </Routes>
-    </>
+    </AuthProvider>
   )
 }
 

@@ -8,12 +8,11 @@ datasource db {
   provider = "postgresql"
 }
 
+/// id is the Supabase auth user's id, so it is set on insert, not generated.
 model User {
-  id        Int        @id @default(autoincrement())
-  email     String     @unique
-  password  String
-  createdAt DateTime   @default(now())
+  id        String   @id @db.Uuid
+  email     String   @unique
   name      String
-  active    Boolean    @default(true)
-  verified  Boolean    @default(false)
+  createdAt DateTime @default(now())
+  active    Boolean  @default(true)
 }
