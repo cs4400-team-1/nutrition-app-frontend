@@ -3,6 +3,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import { prisma } from './db/connection';
 import { createProfileRouter } from './routes/profile';
+import { createParserRouter } from './routes/parser';
 
 const app = express();
 app.use(cors({
@@ -18,6 +19,7 @@ const router = express.Router();
 
 app.use(router);
 app.use(createProfileRouter(prisma));
+app.use(createParserRouter());
 
 app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
     console.error('Unhandled error', error);
