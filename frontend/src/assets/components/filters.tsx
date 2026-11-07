@@ -11,7 +11,6 @@ export interface FilterOptions {
   minProtein: number;
   maxCarbs: number;
   maxCalories: number;
-  maxGI: number
 }
 
 export interface FilterCardProps {
@@ -30,7 +29,6 @@ const filters: Filter[] = [
   { id: 'dairyFree', label: 'Dairy Free' },
   { id: 'vegan', label: 'Vegan' },
   { id: 'lowFodmap', label: 'Low FODMAP' },
-  { id: 'lowGI', label: 'Low GI'},
   { id: 'keto', label: 'Keto' },
 ];
 
@@ -125,21 +123,6 @@ export default function FilterCard({
         )}
 
         {/* GI slider */}
-        {activeFilters.includes('lowGI') && (
-          <div className="mt-3 p-3 filter-popup">
-            <Form.Label>Minimum GI: <strong>{filterOptions.maxGI}</strong></Form.Label>
-            <Form.Range
-              min={0}
-              max={55}
-              value={filterOptions.maxGI}
-              onChange={(e) => onFilterOptionsChange({ ...filterOptions, maxGI: Number(e.target.value) })}
-            />
-            <div className="d-flex justify-content-between filter-popup-text">
-              <span>0</span>
-              <span>55</span>
-            </div>
-          </div>
-        )}
       </Card.Body>
       <Card.Footer>
         <Button variant="link" onClick={onClearFilters}>Clear all</Button>
