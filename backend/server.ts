@@ -3,7 +3,8 @@ import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import { prisma } from './db/connection';
 import { createProfileRouter } from './routes/profile';
-import { createParserRouter } from './routes/parser';
+import { createProcessRecipeRouter } from './routes/process-recipe';
+import { openrouter } from './openrouter';
 
 const app = express();
 app.use(cors({
@@ -13,13 +14,8 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); // for auth cookies
 
-const router = express.Router();
-// add routes
-
-
-app.use(router);
 app.use(createProfileRouter(prisma));
-app.use(createParserRouter());
+app.use(createProcessRecipeRouter(prisma, openrouter));
 
 app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
     console.error('Unhandled error', error);
