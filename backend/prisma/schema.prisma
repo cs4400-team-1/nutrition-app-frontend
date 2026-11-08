@@ -23,7 +23,9 @@ model food {
   food_category_id Int?
   embedding        Unsupported("vector")?
   food_portion     food_portion[]
-
+  glutenFree       Boolean @default(true)
+  dairyFree        Boolean @default(true)
+  vegan            Boolean @default(true)
   @@index([embedding], map: "food_embedding_hnsw_idx")
 }
 
