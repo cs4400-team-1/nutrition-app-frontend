@@ -32,7 +32,9 @@ export default function TopNav () {
                 <Navbar.Collapse id="main-nav" className='justify-content-between'>
                     <Nav className="">
                     <Nav.Link onClick={() => navigate("/Calculator")}>Calculator</Nav.Link>
-                    <Nav.Link onClick={() => navigate("/library")}>Library</Nav.Link>
+                    {user && (
+                        <Nav.Link onClick={() => navigate("/library")}>Library</Nav.Link>
+                    )}
                     </Nav>
 
                     <Nav className="align-items-md-center gap-2">

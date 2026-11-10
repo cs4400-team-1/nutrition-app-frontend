@@ -9,7 +9,7 @@ import  TopNav  from './assets/components/navbar'
 import SignInPage from './assets/pages/SignInPage'
 import SignUpPage from './assets/pages/SignUpPage'
 import AuthCallbackPage from './assets/pages/AuthCallbackPage'
-import { AuthProvider } from './lib/auth'
+import { AuthProvider, RequireAuth } from './lib/auth'
 
 function App() {
   // Apply the saved theme on every page, not just the user page
@@ -24,7 +24,9 @@ function App() {
           <Route index element={<CalculatorPage />} />
           <Route path="/Calculator" element={<CalculatorPage />} />
           <Route path="/Results" element={<ResultsPage/>} />
-          <Route path="/library" element={<LibraryPage />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/library" element={<LibraryPage />} />
+          </Route>
           <Route path="/user" element={<UserPage />} />
           <Route path="/sign-in" element={<SignInPage />} />
           <Route path="/sign-up" element={<SignUpPage />} />
