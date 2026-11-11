@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { Alert, Button, Card, Container, Form, Spinner } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { auth, ensureProfile, AuthError } from "../../lib/auth";
 
 function SignInPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // The page RequireAuth sent us from, if any.
+  const from = (location.state as { from?: string } | null)?.from;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,7 +33,7 @@ function SignInPage() {
         await ensureProfile(auth, user.name);
       } catch {}
 
-      navigate("/calculator");
+      navigate(from ?? "/calculator", { replace: true });
     } catch (caught) {
       if (caught instanceof AuthError && caught.code === "email-not-confirmed") {
         setUnconfirmed(true);
