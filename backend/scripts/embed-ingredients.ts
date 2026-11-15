@@ -1,8 +1,7 @@
 import { OpenRouter } from "@openrouter/sdk";
 import { prisma } from "../db/connection";
 import dotenv from "dotenv";
-
-const EMBEDDING_DIMENSIONS = 1024;
+import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL } from "../lib/utils";
 
 async function main() {
   dotenv.config();
@@ -32,7 +31,7 @@ async function main() {
     const embeddings = new Map<number, number[]>();
     const result = await client.embeddings.generate({
       requestBody: {
-        model: "nvidia/nemotron-3.5-embed-8b:free",
+        model: EMBEDDING_MODEL,
         input: batch.map((food) => food.description),
         dimensions: EMBEDDING_DIMENSIONS,
         encodingFormat: "float",
