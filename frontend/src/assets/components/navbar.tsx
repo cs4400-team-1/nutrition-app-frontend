@@ -38,13 +38,15 @@ export default function TopNav () {
                     </Nav>
 
                     <Nav className="align-items-md-center gap-2">
-                    <Nav.Link onClick={() => navigate("/user")} className="fw-medium">
-                        Profile
-                    </Nav.Link>
                     {user ? (
+                        <>
+                        <Nav.Link onClick={() => navigate("/user")} className="fw-medium">
+                            Profile
+                        </Nav.Link>
                         <Nav.Link onClick={handleSignOut} className="fw-medium">
                             Sign out
                         </Nav.Link>
+                        </>
                     ) : (
                         <>
                         <Nav.Link onClick={() => navigate("/sign-in")} className="fw-medium">
