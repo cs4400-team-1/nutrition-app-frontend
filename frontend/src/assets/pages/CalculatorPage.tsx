@@ -15,8 +15,8 @@ function CalculatorPage() {
         const savedOptions = localStorage.getItem('filterQuantity');
         return savedOptions ? JSON.parse(savedOptions) : {minProtein: 20,
         maxCarbs: 50,
-        maxCalories: 500,
-        maxGI: 55};
+        maxCalories: 500
+        };
     });
 
     const saveOptions = (filters: FilterOptions) => {
@@ -27,7 +27,7 @@ function CalculatorPage() {
     function parseURL(){
         const urlVal = url.current?.value;
         console.log("urlVal" + urlVal);
-        navigate("/Results", { state: { urlVal, activeFilters } });
+        navigate("/Results", { state: { urlVal, activeFilters, filterOptions } });
     }
 
     return (

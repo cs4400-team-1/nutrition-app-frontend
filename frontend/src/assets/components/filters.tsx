@@ -21,15 +21,13 @@ export interface FilterCardProps {
   onFilterOptionsChange: (options: FilterOptions) => void;
 }
 
-const filters: Filter[] = [
+export const filters: Filter[] = [
   { id: 'highProtein', label: 'High Protein' },
   { id: 'lowCarb', label: 'Low Carb' },
   { id: 'lowCalorie', label: 'Low Calorie' },
   { id: 'glutenFree', label: 'Gluten Free' },
   { id: 'dairyFree', label: 'Dairy Free' },
-  { id: 'vegan', label: 'Vegan' },
-  { id: 'lowFodmap', label: 'Low FODMAP' },
-  { id: 'keto', label: 'Keto' },
+  { id: 'vegan', label: 'Vegan' }
 ];
 
 export default function FilterCard({ 

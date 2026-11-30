@@ -1,7 +1,8 @@
 generator client {
-  provider     = "prisma-client"
-  output       = "../generated/prisma"
-  moduleFormat = "cjs"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["views"]
+  moduleFormat    = "cjs"
 }
 
 datasource db {
@@ -22,10 +23,11 @@ model food {
   description      String?
   food_category_id Int?
   embedding        Unsupported("vector")?
+  dairyFree        Boolean                @default(true)
+  glutenFree       Boolean                @default(true)
+  vegan            Boolean                @default(true)
   food_portion     food_portion[]
-  glutenFree       Boolean @default(true)
-  dairyFree        Boolean @default(true)
-  vegan            Boolean @default(true)
+
   @@index([embedding], map: "food_embedding_hnsw_idx")
 }
 
@@ -59,4 +61,19 @@ model nutrient {
   id        Int     @id
   name      String?
   unit_name String? @db.VarChar(5)
+}
+
+view food_nutrients_view {
+  fdc_id      Int?
+  description String?
+  vegan       Boolean?
+  glutenFree  Boolean?
+  dairyFree   Boolean?
+  nutrients   Json?    @db.Json
+}
+
+view food_portions_view {
+  fdc_id      Int?
+  description String?
+  portions    Json?   @db.Json
 }
