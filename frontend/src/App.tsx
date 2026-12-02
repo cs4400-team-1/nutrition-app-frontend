@@ -10,6 +10,7 @@ import SignInPage from './assets/pages/SignInPage'
 import SignUpPage from './assets/pages/SignUpPage'
 import AuthCallbackPage from './assets/pages/AuthCallbackPage'
 import { AuthProvider, RequireAuth } from './lib/auth'
+import './App.css';
 
 function App() {
   // Apply the saved theme on every page, not just the user page

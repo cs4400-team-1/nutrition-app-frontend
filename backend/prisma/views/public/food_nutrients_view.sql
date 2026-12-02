@@ -1,0 +1,9 @@
+SELECT
+  fdc_id,
+  description,
+  vegan,
+  "glutenFree",
+  "dairyFree",
+  nutrients
+FROM
+  food_with_nutrients_;

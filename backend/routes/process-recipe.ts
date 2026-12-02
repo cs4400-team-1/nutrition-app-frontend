@@ -10,6 +10,9 @@ import {
 } from "../lib/utils";
 import { ApiError } from "../lib/errors";
 import { PrismaClient } from "../generated/prisma/client";
+import { describe } from "zod/v4/core";
+import { type recipe, type Macros, type NutrientMap, type Portion } from '../models/ingredInfo'
+import it from "zod/v4/locales/it.js";
 
 const EMBEDDING_BATCH_SIZE = 32;
 
@@ -105,17 +108,159 @@ export function createProcessRecipeRouter(
     );
 
     const chosenIngredients = await decideIngredients(openRouter, candidates);
+    const cleanIds = chosenIngredients.map(item => item.fdcId).filter((id): id is number => id !== null);
 
-    res.status(200).json(
-      parsedIngredients.map(({ ingredient, parsedIngredient }, index) => ({
+    const finishedIngreds = parsedIngredients.map(({ ingredient, parsedIngredient }, index) => ({
         ingredient,
         parsedIngredient,
         match: chosenIngredients[index],
-      })),
+    }));
+
+    const NUTRIENT = {
+      calories: [1008, 2048, 2047],
+      protein: [1003],
+      fat: [1004, 1085],
+      carbs: [1005, 1050],
+    } as const;
+
+    const getNutrient = (nutrients: NutrientMap, ids: readonly number[]) => {
+      for (const id of ids) {
+        const v = nutrients[String(id)];
+        if (v != null) return v;
+      }
+      return null;
+    };
+
+    const scale = (per100g: number | null, grams: number | null) =>
+      per100g == null || grams == null
+        ? null
+        : Math.round(((per100g * grams) / 100) * 10) / 10;
+
+    const [foodsPortions, foodsNutrients] = await Promise.all([
+      prisma.food_portions_view.findMany({
+        where: { fdc_id: { in: cleanIds } },
+        select: { fdc_id: true, portions: true },
+      }),
+      prisma.food_nutrients_view.findMany({
+        where: { fdc_id: { in: cleanIds } },
+        select: {
+          fdc_id: true,
+          description: true,
+          vegan: true,
+          glutenFree: true,
+          dairyFree: true,
+          nutrients: true,
+        },
+      }),
+    ]);
+
+    const portionsById = new Map(
+      foodsPortions.map(f => [
+        f.fdc_id,
+        (Array.isArray(f.portions) ? f.portions : []) as unknown as Portion[],
+      ])
     );
+
+    const nutrientsById = new Map(
+      foodsNutrients.map(f => [
+        f.fdc_id,
+        { ...f, nutrients: (f.nutrients ?? {}) as unknown as NutrientMap },
+      ])
+    );
+
+    const combined = finishedIngreds.map(item => {
+      const { name, unit, amount } = item.parsedIngredient;
+      const fdcId = item.match?.fdcId;
+
+      const food = fdcId != null ? nutrientsById.get(fdcId) : undefined;
+      const portions = fdcId != null ? portionsById.get(fdcId) ?? [] : [];
+
+      const amt =
+        amount == null ? null
+        : typeof amount === 'number' ? amount
+        : (amount.min + amount.max) / 2;
+
+      const portion = portions.find(p => p.unit === unit);
+      const grams =
+        amt != null && portion ? (amt * portion.grams) / portion.amount : null;
+
+      const n = food?.nutrients;
+
+      return {
+        name,
+        unit,
+        amount,
+        fdcId: fdcId ?? null,
+        grams,
+        calories: n ? scale(getNutrient(n, NUTRIENT.calories), grams) : null,
+        protein: n ? scale(getNutrient(n, NUTRIENT.protein), grams) : null,
+        fat: n ? scale(getNutrient(n, NUTRIENT.fat), grams) : null,
+        carbs: n ? scale(getNutrient(n, NUTRIENT.carbs), grams) : null,
+      };
+    });
+
+    const totals = combined.reduce(
+      (sum, item) => ({
+        calories: sum.calories + (item.calories ?? 0),
+        protein: sum.protein + (item.protein ?? 0),
+        fat: sum.fat + (item.fat ?? 0),
+        carbs: sum.carbs + (item.carbs ?? 0),
+      }),
+      { calories: 0, protein: 0, fat: 0, carbs: 0 }
+    );
+
+    const result : recipe = {
+      img: recipe.image,
+      title: recipe.name,
+      servingSize: recipe.nutrition?.servingSize,
+      ingredients: parsedIngredients.map(ingreds => ({ name: ingreds.parsedIngredient.name, amount: ingreds.parsedIngredient.amount, unit: ingreds.parsedIngredient.unit })),
+      glutenFree: foodsNutrients.every(r => r.glutenFree),
+      dairyFree: foodsNutrients.every(r => r.dairyFree),
+      vegan: foodsNutrients.every(r => r.vegan),
+      ...totals
+    };
+    
+    try {
+      res.status(200).json(
+        result
+      );
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: String(err) });
+    }
+    
   });
 
   return router;
+}
+
+function convertToGrams(ingredients:  {
+    name: string;
+    unit: string | null;
+    amount: number | {
+        min: number;
+        max: number;
+    } | null;
+    food: {
+        fdc_id: number | null;
+        portions: { unit: string; amount: number; grams: number }[];
+    } | undefined;
+}[] ){
+  return ingredients.map(ing => {
+    const amount =
+      ing.amount == null ? null
+      : typeof ing.amount === 'number' ? ing.amount
+      : (ing.amount.min + ing.amount.max) / 2;
+
+    const portion = ing.food?.portions?.find(p => p.unit === ing.unit);
+
+    const grams =
+      amount != null && portion
+        ? (amount * portion.grams) / portion.amount
+        : null;
+
+    return { ...ing, grams };
+  });
 }
 
 const ProcessRecipeSchema = z.object({
