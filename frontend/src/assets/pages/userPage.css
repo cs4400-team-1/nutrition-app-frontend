@@ -78,23 +78,6 @@
   overflow-wrap: break-word;
 }
 
-.profile__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  margin-top: 0.75rem;
-}
-
-.profile__badge {
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  background: var(--bs-secondary-bg);
-  color: var(--bs-secondary-color);
-  font-size: 0.7rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
 /* Settings groups below the hero */
 .profile__section {
   margin-top: 2rem;

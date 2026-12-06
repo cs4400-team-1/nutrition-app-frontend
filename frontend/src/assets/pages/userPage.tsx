@@ -21,10 +21,6 @@ function hueOf(id: string): number {
     return total % 360;
 }
 
-function formatJoined(isoDate: string): string {
-    return new Date(isoDate).toLocaleDateString(undefined, { year: 'numeric', month: 'long' });
-}
-
 export default function UserPage() {
     const navigate = useNavigate();
     const { user, loading, profileError } = useAuth();
@@ -108,10 +104,6 @@ export default function UserPage() {
                             <p className="profile__greeting">Welcome back{firstName ? `, ${firstName}` : ''}</p>
                             <h1 className="profile__name">{userName}</h1>
                             <p className="profile__email">{email}</p>
-                            <div className="profile__badges">
-                                {profile && <span className="profile__badge">Member since {formatJoined(profile.createdAt)}</span>}
-                                <span className="profile__badge">{themeLabel} theme</span>
-                            </div>
                         </>
                     ) : (
                         <>

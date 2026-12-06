@@ -1,4 +1,3 @@
-// The only file in the frontend that imports supabase-js.
 import { createClient, type Session, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { AuthError, type AuthPort, type AuthUser, type SignUpOutcome } from './types';
 
@@ -80,8 +79,7 @@ export const supabaseAuthAdapter: AuthPort = {
 
     if (error) throw toAuthError(error);
 
-    // Supabase returns empty identities instead of an error when the email is
-    // taken, so sign-up can't be used to discover existing accounts.
+    // Supabase returns empty identities instead of an error when the email istaken
     if (data.user && data.user.identities?.length === 0) {
       throw new AuthError('email-taken', 'An account with that email already exists.');
     }
@@ -126,8 +124,6 @@ export const supabaseAuthAdapter: AuthPort = {
   },
 
   async completeRedirect(): Promise<AuthUser | null> {
-    // Expired or reused links come back as url params rather than an error,
-    // and Supabase uses the query or the hash depending on the flow.
     const query = new URLSearchParams(window.location.search);
     const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const description = query.get('error_description') ?? fragment.get('error_description');
@@ -136,8 +132,6 @@ export const supabaseAuthAdapter: AuthPort = {
       throw new AuthError('unknown', description);
     }
 
-    // detectSessionInUrl already exchanged the code when the client was built,
-    // so don't call exchangeCodeForSession here.
     const { data, error } = await client.auth.getSession();
     if (error) throw toAuthError(error);
     return data.session ? toAuthUser(data.session.user) : null;
