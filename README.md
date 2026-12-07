@@ -30,10 +30,46 @@ To install:
 4. Visit the site at http://localhost:5173/
 # User Guide
 
-Users land on the page below where you can enter a recipe's URL to view it's nutritional information. Below the URL input field are the filter options, and users can select any filter by clicking on it. The filter will be displayed in the nutritional information page and will clearly indicate with red/green colors whether the recipe fits the selected preferences of the user.
+If this is your first time using the app, click the sign up button in the top right corner as shown below.
+![home_page](assets/signup_highlight.png)
 
+On the next screen enter your preferred name, a valid email address, and a password that is 6 or more characters long. After that click the Sign up button.
+![signup_page](assets/signup.png)
+
+If you’re a returning or frequent user click the sign in button on the page below, only if you’re not signed in already. 
+![home_page](assets/signin_highlight.png)
+
+Next enter your email address and password used when signing up.
+![signin_page](assets/signin.png)
+
+Users will then land on the page below where you can enter a recipe's URL to view it's nutritional information. 
+Below the URL input field are the filter options, and users can select any filter by clicking on it. The filter will be displayed on the nutritional information page.
 ![home page](assets/home.png)
 
-The results page will display an image from the recipe's URL along with the ingredients, serving size, and title. Below this information will be the filters selected indicating to the user what filters match, hightlighted with red or green.
+The results page will display an image from the recipe's URL along with the ingredients, serving size, and title. 
+Below this information will be the filters selected, indicating to the user what filters match, highlighted in red meaning no match or green meaning perfect match.
 
 ![results page](assets/results.png)
+
+Clicking on the word Library in the dashboard will take users to the library page. 
+This page displays all saved recipes as cards, including the recipe name, the filters it matches, a photo of the food, and the date it was saved. 
+Hovering over a recipe will highlight the card with a blue outline.
+![library_page](assets/library.png)
+
+Clicking on the word Profile in the top right of the dashboard will take users to the user page. 
+On this page users can edit their profile info such as their username, email address, language, theme, or even delete the account. 
+The theme cycles through matching the browser system theme, light, and dark themes with each click. 
+![home_page](assets/profile_highlight.png)
+![profile_page](assets/profile.png)
+
+When changing the username or email address, a dialog box will appear asking the user to enter the new username or email address. 
+After entering the new name or email, clicking the OK button will display it on the user page. 
+Clicking the Cancel button will stop the process. 
+![profile_page](assets/profile_update.png)
+
+You can exit any page at any time by clicking go back one page on the browser, or exit to the home page by clicking the Nutrition App title or Calculator button at the top of the screen. 
+![home_page](assets/home_return.png)
+
+You can also sign out at anytime by clicking the sign out button in the top right corner at anytime time. 
+Doing so will take you back to the sign in page. 
+![home_page](assets/signout_highlight.png)
