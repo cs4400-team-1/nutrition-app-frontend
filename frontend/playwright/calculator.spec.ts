@@ -8,7 +8,7 @@ test('Filters get passed to results page from calculator page', async ({ page })
   await expect(page.getByRole('textbox', { name: 'https://example.com' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Gluten Free' })).toBeVisible();
   await page.getByRole('button', { name: 'Add' }).click();
-  await expect(page.getByText('glutenFree')).toBeVisible();
+  await expect(page.getByText('Gluten Free')).toBeVisible();
 });
 
 test('Not passing a url will take user back to calculator page', async ({ page }) => {

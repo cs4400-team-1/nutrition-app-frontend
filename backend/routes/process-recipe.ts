@@ -176,7 +176,7 @@ export function createProcessRecipeRouter(
   return router;
 }
 
-async function calculateIngredientGrams(
+export async function calculateIngredientGrams(
   idToFdcIdMap: ReadonlyMap<string, number | null>,
   parsedIngredientsById: ReadonlyMap<string, ParsedIngredient>,
   portionsByFdcId: ReadonlyMap<number, readonly Portion[]>,
