@@ -19,15 +19,16 @@ To install:
      iii. Change the OPENROUTER_API_KEY environment variable to be your OpenRouter API key
      iv. Set the PORT to 5000
   b. Run `npm install` in the backend folder
-  c. Run npm run build to build the backend
-  d. Run npm start to start the backend
-3. Open a new terminal and change directory to the frontend/ directory
+  c. Run `npx prisma generate` in the backend folder
+  d. Run npm run build to build the backend
+  e. Run npm start to start the backend
+4. Open a new terminal and change directory to the frontend/ directory
   a. Create a .env file from the .env.example file
     i. Change the VITE_SUPABASE_URL environment variable to point at your Supabase project
    ii. Change the VITE_SUPABASE_PUBLISHABLE_KEY environment variable to be your Supabase publishable key
   b. Run npm install
   c. Run npm run dev to start the dev server
-4. Visit the site at http://localhost:5173/
+5. Visit the site at http://localhost:5173/
 # User Guide
 
 If this is your first time using the app, click the sign up button in the top right corner as shown below.
