@@ -33,6 +33,11 @@ function ResultsPage() {
         return `${amount.min}-${amount.max}`;
     };
 
+    type Img = string | string[] | null | undefined;
+
+    const getImg = (img: Img): string | undefined =>
+        Array.isArray(img) ? img[0] : img ?? undefined;
+
     useEffect(() => {
         async function getResults(){
             setLoading(true);
@@ -69,7 +74,7 @@ function ResultsPage() {
                     style={{
                         aspectRatio: "1 / 1",
                         backgroundColor: "#f0f0f0",
-                        backgroundImage: `url(${recipe?.img?.[0]})`,
+                        backgroundImage: `url(${getImg(recipe?.img)})`,
                         backgroundSize: "cover",
                         backgroundPosition: "center",
                         backgroundRepeat: "no-repeat",
