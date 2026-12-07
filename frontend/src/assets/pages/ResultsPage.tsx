@@ -2,7 +2,7 @@ import { Container, Row, Col,  } from 'react-bootstrap'
 import { useLocation, Navigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Spinner from '../components/spinner'
-import {type recipe} from '../models/recipe';
+import {type ingredients, type recipe} from '../models/recipe';
 import { type FilterOptions, filters } from '../components/filters';
 
 function ResultsPage() {
@@ -25,6 +25,13 @@ function ResultsPage() {
     const caloriesPerServing = recipe?.calories != null && servings > 0 ? recipe.calories / servings : null;
     const meetsCalories = caloriesPerServing != null && filterOptions?.maxCalories != null && caloriesPerServing <= filterOptions.maxCalories;
 
+    type Amount = number | { min: number; max: number } | null;
+
+    const formatAmount = (amount: Amount): string => {
+        if (amount === null) return '';
+        if (typeof amount === 'number') return String(amount);
+        return `${amount.min}-${amount.max}`;
+    };
 
     useEffect(() => {
         async function getResults(){
@@ -79,9 +86,9 @@ function ResultsPage() {
 
                     <div className="border border-dark rounded-3 p-3">
                         <div className="fs-5 mb-1">Ingredients:</div>
-                            {recipe?.ingredients && recipe?.ingredients.length > 0 && recipe?.ingredients.map((ingred: any) => (
-                                <div key={ingred.inputIndex} className="small">
-                                    {ingred.amount} {ingred.unit} {ingred.name}<br/>
+                            {recipe?.ingredients && recipe?.ingredients.length > 0 && recipe?.ingredients.map((ingred: any, index) => (
+                                <div key={index} className="small">
+                                    {formatAmount(ingred.amount)} {ingred.unit} {ingred.name}<br/>
                                     {ingred.notes && (<span>note: {ingred.notes}</span>)}
                                 </div>
                                 )
