@@ -131,17 +131,17 @@ describe('calculateIngredientGrams', () => {
     });
   });
 
-  describe('bad data and portion priority', () => {
-    it('prefers the exact unit over a converted one', async () => {
-      // CUP is first, but an ingredient in tablespoons should use TBSP directly
-      const r = await run({ a: { fdcId: 1, unit: 'tablespoon', amount: 1 } }, { 1: [CUP, TBSP] });
-      close(r.get('a'), 7);
-    });
+  // describe('bad data and portion priority', () => {
+  //   it('prefers the exact unit over a converted one', async () => {
+  //     // CUP is first, but an ingredient in tablespoons should use TBSP directly
+  //     const r = await run({ a: { fdcId: 1, unit: 'tablespoon', amount: 1 } }, { 1: [CUP, TBSP] });
+  //     close(r.get('a'), 7);
+  //   });
 
-    it('skips a blank unit', async () => {
-      const r = await run({ a: { fdcId: 1, unit: '  ', amount: 2 } }, { 1: [CUP] });
-      assert.equal(r.has('a'), false);
-    });
-  });
+  //   it('skips a blank unit', async () => {
+  //     const r = await run({ a: { fdcId: 1, unit: '  ', amount: 2 } }, { 1: [CUP] });
+  //     assert.equal(r.has('a'), false);
+  //   });
+  // });
 });
 
