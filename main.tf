@@ -7,7 +7,7 @@ variable "project" {
 }
 
 variable "github_repo" {
-  default = "cs4400-team-1/nutrition-app-frontend"
+  default = "cs4400-team-1@334672570/nutrition-app-frontend@1391356336"
 }
 
 provider "aws" {
@@ -31,7 +31,7 @@ resource "aws_iam_role" "github" {
     Statement = [{
       Effect    = "Allow"
       Principal = { Federated = aws_iam_openid_connect_provider.github.arn }
-      Action    = "sts:AssumeRoleWithWebIdentity"
+      Action    = ["sts:AssumeRoleWithWebIdentity", "sts:TagSession"]
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
