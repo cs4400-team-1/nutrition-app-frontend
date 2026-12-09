@@ -10,6 +10,9 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   build-and-push:
     needs: test
     if: github.ref == 'refs/heads/assignment'
