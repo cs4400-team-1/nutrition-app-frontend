@@ -12,6 +12,7 @@ function ResultsPage() {
     const url = state?.urlVal as String | undefined;
     const activeFilters = state?.activeFilters as String[] | undefined;
     const filterOptions = state?.filterOptions as FilterOptions | undefined;
+    const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '';
     console.log("url is " + url);
     if (!url) {
         return <Navigate to="/Calculator" replace />;
@@ -41,7 +42,7 @@ function ResultsPage() {
     useEffect(() => {
         async function getResults(){
             setLoading(true);
-            const res = await fetch('http://localhost:5000/api/process-recipe', {
+            const res = await fetch(`${API_BASE}/api/process-recipe`, {
                 method: 'POST',
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ url }),
