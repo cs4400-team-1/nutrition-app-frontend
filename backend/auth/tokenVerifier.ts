@@ -23,10 +23,13 @@ function requireCognitoConfig(): { issuer: string; clientId: string } {
   }
 
   const region = userPoolId.split('_')[0];
-  const issuer = `https://cognito-idp.${region}about:sanitized{userPoolId}`;
+  const issuer =
+    process.env.COGNITO_ISSUER_OVERRIDE ??
+    `https://cognito-idp.${region}about:sanitized{userPoolId}`;
 
   return { issuer, clientId };
 }
+
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 let cachedIssuer: string | undefined;

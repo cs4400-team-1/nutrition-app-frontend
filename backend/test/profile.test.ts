@@ -69,8 +69,11 @@ let supabase: FakeSupabase;
 
 before(async () => {
   supabase = await startFakeSupabase();
-  process.env.SUPABASE_URL = supabase.baseUrl;
+  process.env.COGNITO_USER_POOL_ID = 'us-west-2_testpool';
+  process.env.COGNITO_CLIENT_ID = 'test-client-id';
+  process.env.COGNITO_ISSUER_OVERRIDE = supabase.baseUrl;
 });
+
 
 after(() => supabase.close());
 

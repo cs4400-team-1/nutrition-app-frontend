@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
 
 const KID = 'test-key';
-const JWKS_PATH = '/auth/v1/.well-known/jwks.json';
+const JWKS_PATH = '/.well-known/jwks.json';
 
 export const TEST_SUBJECT = '11111111-1111-4111-8111-111111111111';
 export const TEST_EMAIL = 'test@example.com';
@@ -37,11 +37,11 @@ export async function startFakeSupabase(): Promise<FakeSupabase> {
   const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
   function build(expiresAt: string) {
-    return new SignJWT({ email: TEST_EMAIL })
+    return new SignJWT({ email: TEST_EMAIL, token_use: 'id' })
       .setProtectedHeader({ alg: 'RS256', kid: KID })
       .setIssuedAt()
-      .setIssuer(`${baseUrl}/auth/v1`)
-      .setAudience('authenticated')
+      .setIssuer(`${baseUrl}`)
+      .setAudience('test-client-id')
       .setExpirationTime(expiresAt)
       .setSubject(TEST_SUBJECT);
   }

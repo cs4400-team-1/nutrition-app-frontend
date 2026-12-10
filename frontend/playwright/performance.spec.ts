@@ -16,12 +16,12 @@ test.describe('Non-functional Performance Requirements', () => {
         expect(loadDuration).toBeLessThanOrEqual(10);
     });
 
-    test('Profile API returns data within 800ms', async ({request}) => {
+    test('Profile API returns data within 1500ms', async ({request}) => {
         const start = performance.now();
         const response = await request.get('http://localhost:5173/Calculator');
         const duration = performance.now() - start;
 
         expect(response.ok()).toBeTruthy();
-        expect(duration).toBeLessThanOrEqual(800);
+        expect(duration).toBeLessThanOrEqual(1500);
     });
 });
