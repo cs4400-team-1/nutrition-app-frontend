@@ -21,6 +21,8 @@ RUN npm run build
 
 FROM node:24-alpine
 WORKDIR /app
+RUN apk add --no-cache curl && \
+    curl -fsSL https://amazonaws.com -o /etc/ssl/certs/aws-rds.pem
 COPY backend/package*.json ./
 RUN npm ci --omit=dev
 COPY --from=backend-build /app/dist ./dist
@@ -34,3 +36,4 @@ ENV PORT=5000
 EXPOSE 5000
 USER node
 CMD ["npm", "start"]
+
