@@ -36,10 +36,11 @@ variable "openrouter_api_key" {
 }
 
 locals {
-  region    = "us-west-2"
-  image_uri = "${aws_ecr_repository.api.repository_url}:latest"
   registry  = split("/", aws_ecr_repository.api.repository_url)[0]
+  region    = split(".", local.registry)[3]
+  image_uri = "${aws_ecr_repository.api.repository_url}:latest"
 }
+
 
 data "aws_ssm_parameter" "al2023" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
