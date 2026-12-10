@@ -1,0 +1,2 @@
+# required for Amazon ECR, SSM Session Manager, Cognito, and OpenRouter
+AVD-AWS-0104

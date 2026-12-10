@@ -162,9 +162,13 @@ resource "aws_iam_instance_profile" "ec2_app" {
 }
 
 resource "aws_security_group" "ec2_app" {
-  name        = "app-sg-${var.project}"
-  description = "HTTP access to the application"
+  name        = "ec2-sg-${var.project}"
+  description = "Allow HTTP inbound and HTTPS/Postgres outbound"
   vpc_id      = data.aws_vpc.default.id
+
+  lifecycle {
+    create_before_destroy = true
+  }
 
   ingress {
     from_port   = 80
@@ -174,12 +178,15 @@ resource "aws_security_group" "ec2_app" {
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "HTTPS outbound for ECR, SSM, Cognito, and OpenRouter API"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
+
+
 
 resource "aws_instance" "app" {
   ami                         = data.aws_ssm_parameter.al2023.value
@@ -239,13 +246,14 @@ resource "aws_security_group" "rds" {
     protocol        = "tcp"
     security_groups = [aws_security_group.ec2_app.id]
   }
+}
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_vpc_security_group_egress_rule" "ec2_to_rds" {
+  security_group_id            = aws_security_group.ec2_app.id
+  referenced_security_group_id = aws_security_group.rds.id
+  from_port                    = 5432
+  to_port                      = 5432
+  ip_protocol                  = "tcp"
 }
 
 resource "aws_db_instance" "postgres" {
