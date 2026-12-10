@@ -28,8 +28,8 @@ jobs:
       - run: |
           IMAGE=${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}
           docker build \
-            --build-arg VITE_SUPABASE_URL="${{ vars.VITE_SUPABASE_URL }}" \
-            --build-arg VITE_SUPABASE_PUBLISHABLE_KEY="${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}" \
+            --build-arg VITE_SUPABASE_URL="${{ secrets.VITE_SUPABASE_URL }}" \
+            --build-arg VITE_SUPABASE_PUBLISHABLE_KEY="${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" \
             --build-arg VITE_API_BASE_URL="" \
             -t $IMAGE:latest \
             -t $IMAGE:${{ github.sha }} .
