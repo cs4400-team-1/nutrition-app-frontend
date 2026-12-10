@@ -14,6 +14,48 @@ provider "aws" {
   region = var.region
 }
 
+variable "app_port" {
+  type        = number
+  description = "port for backend"
+  default     = 5000
+}
+
+variable "connectionstring" {
+  type      = string
+  sensitive = true
+}
+
+variable "supabase_url" {
+  type      = string
+  sensitive = true
+}
+
+variable "openrouter_api_key" {
+  type      = string
+  sensitive = true
+}
+
+locals {
+  region    = "us-west-2"
+  image_uri = "${aws_ecr_repository.api.repository_url}:latest"
+  registry  = split("/", aws_ecr_repository.api.repository_url)[0]
+}
+
+data "aws_ssm_parameter" "al2023" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+}
+
+data "aws_vpc" "default" {
+  default = true
+}
+
+data "aws_subnets" "default" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
+}
+
 resource "aws_ecr_repository" "api" {
   name         = "ecr-api-${var.project}"
   force_delete = true
@@ -56,6 +98,8 @@ resource "aws_iam_role_policy" "github" {
         Effect = "Allow"
         Action = [
           "ecr:BatchCheckLayerAvailability",
+          "ecr:GetDownloadUrlForLayer",
+          "ecr:BatchGetImage",
           "ecr:InitiateLayerUpload",
           "ecr:UploadLayerPart",
           "ecr:CompleteLayerUpload",
@@ -65,6 +109,132 @@ resource "aws_iam_role_policy" "github" {
       },
     ]
   })
+}
+
+resource "aws_iam_role" "ec2_app" {
+  name = "ec2-app-role-${var.project}"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect    = "Allow"
+        Principal = { Service = "ec2.amazonaws.com" }
+        Action    = "sts:AssumeRole"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_policy" "ec2_ecr_pull" {
+  name = "ecr-pull-ec2-${var.project}"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["ecr:GetAuthorizationToken"]
+        Resource = "*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:GetDownloadUrlForLayer"
+        ]
+        Resource = aws_ecr_repository.api.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "ec2_ecr_pull" {
+  role       = aws_iam_role.ec2_app.name
+  policy_arn = aws_iam_policy.ec2_ecr_pull.arn
+}
+
+resource "aws_iam_role_policy_attachment" "ec2_ssm" {
+  role       = aws_iam_role.ec2_app.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "ec2_app" {
+  name = "ec2-app-profile-${var.project}"
+  role = aws_iam_role.ec2_app.name
+}
+
+resource "aws_security_group" "ec2_app" {
+  name        = "app-sg-${var.project}"
+  description = "HTTP access to the application"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_instance" "app" {
+  ami                         = data.aws_ssm_parameter.al2023.value
+  instance_type               = "t3.small"
+  subnet_id                   = sort(data.aws_subnets.default.ids)[0]
+  vpc_security_group_ids      = [aws_security_group.ec2_app.id]
+  iam_instance_profile        = aws_iam_instance_profile.ec2_app.name
+  associate_public_ip_address = true
+  user_data_replace_on_change = true
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  user_data = <<-EOT
+    #!/bin/bash
+    set -x
+    dnf install -y docker
+    systemctl enable --now docker
+
+    cat << 'ENVFILE' > /etc/app.env
+    connectionstring=${var.connectionstring}
+    SUPABASE_URL=${var.supabase_url}
+    PORT=${var.app_port}
+    OPENROUTER_API_KEY=${var.openrouter_api_key}
+    ENVFILE
+    chmod 600 /etc/app.env
+
+    for i in $(seq 1 30); do
+      aws ecr get-login-password --region ${local.region} | docker login --username AWS --password-stdin ${local.registry} && docker pull ${local.image_uri} && break
+      sleep 20
+    done
+
+    docker run -d --name app --restart unless-stopped --env-file /etc/app.env -p 80:${var.app_port} ${local.image_uri}
+  EOT
+
+  tags = {
+    Name = "ec2-${var.project}"
+  }
+
+  lifecycle {
+    ignore_changes = [ami]
+  }
+}
+
+output "app_public_ip" {
+  value = aws_instance.app.public_ip
+}
+
+output "app_url" {
+  value = "http://${aws_instance.app.public_ip}"
 }
 
 output "ecr_repository" {

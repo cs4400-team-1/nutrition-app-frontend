@@ -6,14 +6,26 @@ import { createProfileRouter } from "./routes/profile";
 import { createProcessRecipeRouter } from "./routes/process-recipe";
 import { openrouter } from "./openrouter";
 import { errorHandler } from "./lib/errors";
+import path from 'path';
+
+const publicDir = path.join(process.cwd(), 'public');
+
 
 const app = express();
+
+app.use(express.static(publicDir));
+
+app.get('*', (_req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
+
 app.use(
   cors({
     origin: "http://localhost:5173",
     credentials: true,
   }),
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); // for auth cookies
 
