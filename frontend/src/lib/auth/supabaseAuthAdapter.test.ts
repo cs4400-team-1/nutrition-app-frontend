@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { toAuthError } from './supabaseAuthAdapter';
+import { toAuthError } from './cognitoAuthAdapter';
 
 test('maps invalid credentials', () => {
   expect(toAuthError({ code: 'invalid_credentials', message: 'whatever' }).code).toBe(

@@ -20,12 +20,7 @@ variable "app_port" {
   default     = 5000
 }
 
-variable "connectionstring" {
-  type      = string
-  sensitive = true
-}
-
-variable "supabase_url" {
+variable "dbpassword" {
   type      = string
   sensitive = true
 }
@@ -206,11 +201,13 @@ resource "aws_instance" "app" {
     systemctl enable --now docker
 
     cat << 'ENVFILE' > /etc/app.env
-    connectionstring=${var.connectionstring}
-    SUPABASE_URL=${var.supabase_url}
+    connectionstring=postgresql://${aws_db_instance.postgres.username}:${var.dbpassword}@${aws_db_instance.postgres.endpoint}/${aws_db_instance.postgres.db_name}
     PORT=${var.app_port}
     OPENROUTER_API_KEY=${var.openrouter_api_key}
+    COGNITO_USER_POOL_ID=${aws_cognito_user_pool.main.id}
+    COGNITO_CLIENT_ID=${aws_cognito_user_pool_client.web.id}
     ENVFILE
+
     chmod 600 /etc/app.env
 
     for i in $(seq 1 30); do
@@ -228,6 +225,87 @@ resource "aws_instance" "app" {
   lifecycle {
     ignore_changes = [ami]
   }
+}
+
+resource "aws_security_group" "rds" {
+  name        = "rds-sg-${var.project}"
+  description = "Allow Postgres from EC2 only"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
+    security_groups = [aws_security_group.ec2_app.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_db_instance" "postgres" {
+  identifier             = "db-${var.project}"
+  engine                 = "postgres"
+  engine_version         = "16"
+  instance_class         = "db.t4g.micro"
+  allocated_storage      = 20
+  db_name                = "appdb"
+  username               = "postgres"
+  password               = var.dbpassword
+  vpc_security_group_ids = [aws_security_group.rds.id]
+  publicly_accessible    = false
+  skip_final_snapshot    = true
+}
+
+resource "aws_cognito_user_pool" "main" {
+  name = "pool-${var.project}"
+
+  username_attributes      = ["email"]
+  auto_verified_attributes = ["email"]
+
+  verification_message_template {
+    default_email_option = "CONFIRM_WITH_LINK"
+  }
+
+  password_policy {
+    minimum_length    = 8
+    require_lowercase = true
+    require_numbers   = true
+    require_symbols   = false
+    require_uppercase = true
+  }
+}
+
+resource "aws_cognito_user_pool_client" "web" {
+  name         = "client-${var.project}"
+  user_pool_id = aws_cognito_user_pool.main.id
+
+  explicit_auth_flows = [
+    "ALLOW_USER_SRP_AUTH",
+    "ALLOW_USER_PASSWORD_AUTH",
+    "ALLOW_REFRESH_TOKEN_AUTH"
+  ]
+}
+
+resource "aws_cognito_user_pool_domain" "main" {
+  domain       = "auth-${var.project}-${random_id.cognito_domain.hex}"
+  user_pool_id = aws_cognito_user_pool.main.id
+}
+
+resource "random_id" "cognito_domain" {
+  byte_length = 4
+}
+
+output "cognito_user_pool_id" {
+  value = aws_cognito_user_pool.main.id
+}
+
+output "cognito_client_id" {
+  value = aws_cognito_user_pool_client.web.id
 }
 
 output "app_public_ip" {

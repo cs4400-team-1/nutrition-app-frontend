@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { supabaseAuthAdapter as auth } from './supabaseAuthAdapter';
+import { cognitoAuthAdapter as auth } from './cognitoAuthAdapter';
 import { ensureProfile } from './profileApi';
 import type { AuthUser } from './types';
 

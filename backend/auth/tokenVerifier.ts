@@ -1,4 +1,3 @@
-// Adapter: the only backend file that knows tokens come from Supabase.
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 
 export interface AuthenticatedUser {
@@ -13,22 +12,29 @@ export class TokenVerificationError extends Error {
   }
 }
 
-function requireSupabaseUrl(): string {
-  const url = process.env.SUPABASE_URL;
-  if (!url) {
+function requireCognitoConfig(): { issuer: string; clientId: string } {
+  const userPoolId = process.env.COGNITO_USER_POOL_ID;
+  const clientId = process.env.COGNITO_CLIENT_ID;
+
+  if (!userPoolId || !clientId) {
     throw new Error(
-      'SUPABASE_URL is not set. The backend needs it to fetch the JWKS used to ' +
-        'verify access tokens. Add it to backend/.env.',
+      'COGNITO_USER_POOL_ID or COGNITO_CLIENT_ID is not set. Add them to backend/.env.',
     );
   }
-  return url.replace(/\/+$/, '');
+
+  const region = userPoolId.split('_')[0];
+  const issuer = `https://cognito-idp.${region}about:sanitized{userPoolId}`;
+
+  return { issuer, clientId };
 }
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
+let cachedIssuer: string | undefined;
 
-function getJwks(): ReturnType<typeof createRemoteJWKSet> {
-  if (!jwks) {
-    jwks = createRemoteJWKSet(new URL(`${requireSupabaseUrl()}/auth/v1/.well-known/jwks.json`));
+function getJwks(issuer: string): ReturnType<typeof createRemoteJWKSet> {
+  if (!jwks || cachedIssuer !== issuer) {
+    jwks = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
+    cachedIssuer = issuer;
   }
   return jwks;
 }
@@ -44,21 +50,23 @@ function readEmail(payload: JWTPayload): string {
 export async function verifyAccessToken(token: string): Promise<AuthenticatedUser> {
   let payload: JWTPayload;
 
-  // Keep these outside the try. Both throw if SUPABASE_URL is missing, and the
-  // catch below would turn that config error into a misleading 401.
-  const issuer = `${requireSupabaseUrl()}/auth/v1`;
-  const keys = getJwks();
+  const { issuer, clientId } = requireCognitoConfig();
+  const keys = getJwks(issuer);
 
   try {
     const result = await jwtVerify(token, keys, {
       issuer,
-      audience: 'authenticated',
+      audience: clientId,
     });
     payload = result.payload;
   } catch (error) {
     throw new TokenVerificationError(
       error instanceof Error ? `Invalid access token: ${error.message}` : 'Invalid access token',
     );
+  }
+
+  if (payload['token_use'] !== 'id') {
+    throw new TokenVerificationError('Expected a Cognito ID token');
   }
 
   if (!payload.sub) {
