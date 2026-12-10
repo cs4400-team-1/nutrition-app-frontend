@@ -201,13 +201,14 @@ resource "aws_instance" "app" {
     systemctl enable --now docker
 
     cat << 'ENVFILE' > /etc/app.env
-    connectionstring=postgresql://${aws_db_instance.postgres.username}:${var.db_password}@${aws_db_instance.postgres.endpoint}/${aws_db_instance.postgres.db_name}?sslmode=verify-full&sslrootcert=/etc/ssl/certs/aws-rds.pem
+    connectionstring=postgresql://${aws_db_instance.postgres.username}:${var.dbpassword}@${aws_db_instance.postgres.endpoint}/${aws_db_instance.postgres.db_name}?sslmode=verify-full&sslrootcert=/etc/ssl/certs/aws-rds.pem
+    NODE_EXTRA_CA_CERTS=/etc/ssl/certs/aws-rds.pem
     PORT=${var.app_port}
     OPENROUTER_API_KEY=${var.openrouter_api_key}
     COGNITO_USER_POOL_ID=${aws_cognito_user_pool.main.id}
     COGNITO_CLIENT_ID=${aws_cognito_user_pool_client.web.id}
     ENVFILE
-    chmod 600 /etc/app.env
+
 
     for i in $(seq 1 30); do
       aws ecr get-login-password --region ${local.region} | docker login --username AWS --password-stdin ${local.registry} && docker pull ${local.image_uri} && break
