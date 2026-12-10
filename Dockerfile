@@ -26,6 +26,7 @@ RUN npm ci --omit=dev
 COPY --from=backend-build /app/dist ./dist
 COPY --from=backend-build /app/generated ./generated
 COPY --from=backend-build /app/prisma ./prisma
+COPY --from=backend-build /app/prisma.config.ts ./prisma.config.ts
 COPY --from=frontend-build /app/frontend/dist ./public
 
 ENV NODE_ENV=production
