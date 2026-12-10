@@ -45,31 +45,33 @@ Required tools:
 
 - Node v24.x (Should come with an npm installation)
 - NPM v11.x (or greater)
-    -This should be included with the Node.js installation
+  - This should be included with the Node.js installation
 - An OpenRouter API key
-- A Supabase project
-
+- An AWS account with a Cognito User Pool & PostgreSQL database (Amazon RDS or local PostgreSQL 16+ with `pgvector`)
 
 To install:
 
 1. Download or clone the repo
-2. Change directory to the backend/ directory
-  a. Create a .env file from the .env.example file
-     i. Change the SUPABASE_URL environment variable to point at your Supabase project
-     ii. Change the connectionstring environment variable to point at your Supabase database (You may have to use the connection pool URL)
-     iii. Change the OPENROUTER_API_KEY environment variable to be your OpenRouter API key
-     iv. Set the PORT to 5000
-  b. Run `npm install` in the backend folder
-  c. Run `npx prisma generate` in the backend folder
-  d. Run npm run build to build the backend
-  e. Run npm start to start the backend
-4. Open a new terminal and change directory to the frontend/ directory
-  a. Create a .env file from the .env.example file
-    i. Change the VITE_SUPABASE_URL environment variable to point at your Supabase project
-   ii. Change the VITE_SUPABASE_PUBLISHABLE_KEY environment variable to be your Supabase publishable key
-  b. Run npm install
-  c. Run npm run dev to start the dev server
-5. Visit the site at http://localhost:5173/
+2. Change directory to the `backend/` directory
+   a. Create a `.env` file from the `.env.example` file
+      i. Change the `COGNITO_USER_POOL_ID` environment variable to your AWS Cognito User Pool ID
+      ii. Change the `COGNITO_CLIENT_ID` environment variable to your AWS Cognito App Client ID
+      iii. Change the `connectionstring` environment variable to point at your PostgreSQL database (e.g., local Postgres or Amazon RDS)
+      iv. Change the `OPENROUTER_API_KEY` environment variable to be your OpenRouter API key
+      v. Set the `PORT` to `5000`
+   b. Run `npm install` in the `backend` folder
+   c. Run `npx prisma generate` in the `backend` folder
+   d. Run `npm run build` to build the backend
+   e. Run `npm start` to start the backend
+3. Open a new terminal and change directory to the `frontend/` directory
+   a. Create a `.env.local` (or `.env`) file from the `.env.example` file
+      i. Change the `VITE_COGNITO_USER_POOL_ID` environment variable to your AWS Cognito User Pool ID
+      ii. Change the `VITE_COGNITO_CLIENT_ID` environment variable to your AWS Cognito App Client ID
+      iii. Set `VITE_API_BASE_URL` to `http://localhost:5000`
+   b. Run `npm install`
+   c. Run `npm run dev` to start the dev server
+4. Visit the site at `http://localhost:5173/`
+
 
 # How to configure and deploy the solution
 
