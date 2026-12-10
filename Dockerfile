@@ -22,9 +22,9 @@ RUN npm run build
 FROM node:24-alpine
 WORKDIR /app
 RUN apk add --no-cache curl && \
-    HOST="amazonaws.com" && \
-    CERT_PATH="/global/global-bundle.pem" && \
-    curl -fsSL "https://${HOST}${CERT_PATH}" -o /etc/ssl/certs/aws-rds.pem && \
+    SUB="truststore.pki.rds" && \
+    DOM="amazonaws.com" && \
+    curl -fsSL "https://${SUB}.${DOM}/global/global-bundle.pem" -o /etc/ssl/certs/aws-rds.pem && \
     grep -q "BEGIN CERTIFICATE" /etc/ssl/certs/aws-rds.pem
 ENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/aws-rds.pem
 COPY backend/package*.json ./
