@@ -2,7 +2,7 @@ import { Container, Row, Col,  } from 'react-bootstrap'
 import { useLocation, Navigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Spinner from '../components/spinner'
-import {type ingredients, type recipe} from '../models/recipe';
+import { type recipe} from '../models/recipe';
 import { type FilterOptions, filters } from '../components/filters';
 
 function ResultsPage() {
