@@ -1,5 +1,7 @@
 # Nutrition App
 
+Visit at http://54.243.15.175/ 
+
 # Project Description
 
 A full stack nutrition analysis app that extracts ingredients from any recipe URL and calculates per-serving macronutrient totals using a custom-built food database seeded from USDA FoodData Central. With the calculations, it defines the best option for the restrictions/filters selected with alternatives so anyone can enjoy a recipe regardless of restrictions.
@@ -28,7 +30,7 @@ This project uses AWS
 
 ## Diagram
 
-
+![diagram](image.png)
 
 ## How it works
 
@@ -128,14 +130,14 @@ sudo docker run --rm --env-file /etc/app.env $IMAGE npx prisma db push
 
 ## This follows the Principle of Least Privilege:
 1. CI/CD Identity Role:
-	• This uses OpenID Connect (githubusercontent.com) scoped only to the nutrition-app-frontend repo and assignment branch.
-	• The permissions are scoped to ECR authentication and image push actions.
+	- This uses OpenID Connect (githubusercontent.com) scoped only to the nutrition-app-frontend repo and assignment branch.
+	- The permissions are scoped to ECR authentication and image push actions.
 2. EC2 Runtime Identity Role:
-	• It has AmazonEC2ContainerRegistryReadOnly which allows EC2 to pull container images from ECR without write or delete access.
-	• It has AmazonSSMManagedInstanceCore which enables encrypted shell access with AWS Systems Manager Session Manager.
+	- It has AmazonEC2ContainerRegistryReadOnly which allows EC2 to pull container images from ECR without write or delete access.
+	- It has AmazonSSMManagedInstanceCore which enables encrypted shell access with AWS Systems Manager Session Manager.
 3. End-User Identity Role (for Amazon Cognito):
-	• This enforces email verification and password rules (like minimum 8 characters with uppercase, lowercase, and numeric characters).
-	• The backend API routes are protected by JWT verification middleware.
+	- This enforces email verification and password rules (like minimum 8 characters with uppercase, lowercase, and numeric characters).
+	- The backend API routes are protected by JWT verification middleware.
 
 # How to run the tests
 
